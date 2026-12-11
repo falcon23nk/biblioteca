@@ -7,34 +7,24 @@ use Illuminate\Foundation\Auth\AuthenticatesUsers;
 
 class LoginController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Login Controller
-    |--------------------------------------------------------------------------
-    |
-    | This controller handles authenticating users for the application and
-    | redirecting them to your home screen. The controller uses a trait
-    | to conveniently provide its functionality to your applications.
-    |
-    */
-
     use AuthenticatesUsers;
 
     /**
-     * Where to redirect users after login.
-     *
-     * @var string
+     * A dónde se redirige tras iniciar sesión.
      */
     protected $redirectTo = '/home';
 
     /**
-     * Create a new controller instance.
-     *
-     * @return void
+     * El administrador llega a su panel; el resto, a /home.
      */
-    public function __construct()
+    protected function redirectTo(): string
     {
-        $this->middleware('guest')->except('logout');
-        $this->middleware('auth')->only('logout');
+        $usuario = auth()->user();
+
+        if ($usuario !== null && $usuario->role === 'admin') {
+            return '/admin';
+        }
+
+        return '/home';
     }
 }
